@@ -1,0 +1,16 @@
+﻿services:
+  api:
+    build: .
+    container_name: tasks-api
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DB_PATH: /app/data/tasks.db
+    volumes:
+      - tasks-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  tasks-data:
