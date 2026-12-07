@@ -28,7 +28,6 @@ describe("API Tasks", () => {
 
     expect(created.statusCode).toBe(201);
     expect(created.body.title).toBe("Tester mon API");
-
     const list = await request(app).get("/tasks");
     expect(list.statusCode).toBe(200);
     expect(list.body.length).toBe(1);
@@ -37,5 +36,19 @@ describe("API Tasks", () => {
   test("POST /tasks sans title retourne 400", async () => {
     const res = await request(app).post("/tasks").send({});
     expect(res.statusCode).toBe(400);
+  });
+
+  test("DELETE /tasks/:id supprime une tâche existante", async () => {
+    const created = await request(app)
+      .post("/tasks")
+      .send({ title: "Tâche à supprimer" });
+
+    expect(created.statusCode).toBe(201);
+    const del = await request(app).delete(`/tasks/${created.body.id}`);
+    expect([200, 204]).toContain(del.statusCode);
+
+    const list = await request(app).get("/tasks");
+    expect(list.statusCode).toBe(200);
+    expect(list.body).toEqual([]);
   });
 });
